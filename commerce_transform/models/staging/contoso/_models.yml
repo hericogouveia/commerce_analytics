@@ -1,0 +1,127 @@
+version: 2
+
+models:
+
+  - name: stg_contoso__customer
+    columns:
+      - name: customer_key
+        data_tests: [unique, not_null]
+
+  - name: stg_contoso__product
+    columns:
+      - name: product_key
+        data_tests: [unique, not_null]
+
+  - name: stg_contoso__store
+    columns:
+      - name: store_key
+        data_tests: [unique, not_null]
+
+  - name: stg_contoso__date
+    columns:
+      - name: date_key
+        data_tests: [unique, not_null]
+
+      - name: calendar_date
+        data_tests: [unique, not_null]
+
+  - name: stg_contoso__currencyexchange
+    data_tests:
+      - unique_combination:
+          arguments:
+            column_names:
+              - exchange_date
+              - from_currency
+              - to_currency
+
+    columns:
+      - name: exchange_date
+        data_tests: [not_null]
+
+      - name: from_currency
+        data_tests: [not_null]
+
+      - name: to_currency
+        data_tests: [not_null]
+
+      - name: exchange_rate
+        data_tests: [not_null]
+
+  - name: stg_contoso__orders
+    columns:
+      - name: order_key
+        data_tests: [unique, not_null]
+
+      - name: customer_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_contoso__customer')
+                field: customer_key
+
+      - name: store_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_contoso__store')
+                field: store_key
+
+      - name: order_date
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_contoso__date')
+                field: calendar_date
+
+      - name: delivery_date
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_contoso__date')
+                field: calendar_date
+
+      - name: currency_code
+        data_tests: [not_null]
+
+  - name: stg_contoso__orderrows
+    data_tests:
+      - unique_combination:
+          arguments:
+            column_names:
+              - order_key
+              - line_number
+
+    columns:
+      - name: order_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_contoso__orders')
+                field: order_key
+
+      - name: line_number
+        data_tests: [not_null]
+
+      - name: product_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_contoso__product')
+                field: product_key
+
+      - name: quantity
+        data_tests: [not_null]
+
+      - name: unit_price
+        data_tests: [not_null]
+
+      - name: net_price
+        data_tests: [not_null]
+
+      - name: unit_cost
+        data_tests: [not_null]

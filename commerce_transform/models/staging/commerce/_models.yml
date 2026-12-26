@@ -1,0 +1,121 @@
+version: 2
+
+models:
+
+  - name: stg_commerce__payment_ingestion_batches
+    description: "Controle dos lotes de ingestão financeira."
+
+    columns:
+      - name: source_batch_number
+        data_tests: [unique, not_null]
+
+      - name: source_batch_id
+        data_tests: [unique, not_null]
+
+      - name: payment_batch_id
+        data_tests: [unique, not_null]
+
+      - name: as_of
+        data_tests: [not_null]
+
+      - name: order_count
+        data_tests: [not_null]
+
+      - name: installment_count
+        data_tests: [not_null]
+
+      - name: payment_count
+        data_tests: [not_null]
+
+      - name: loaded_at
+        data_tests: [not_null]
+
+
+  - name: stg_commerce__payment_installments
+    description: "Parcelas financeiras previstas, limpas e tipadas."
+
+    data_tests:
+      - unique_combination:
+          arguments:
+            column_names: [order_key, installment_number]
+
+    columns:
+      - name: order_key
+        data_tests: [not_null]
+
+      - name: installment_number
+        data_tests: [not_null]
+
+      - name: expected_amount
+        data_tests: [not_null]
+
+      - name: discount_amount
+        data_tests: [not_null]
+
+      - name: due_date
+        data_tests: [not_null]
+
+      - name: currency_code
+        data_tests: [not_null]
+
+      - name: ingestion_batch_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_commerce__payment_ingestion_batches')
+                field: payment_batch_id
+
+      - name: loaded_at
+        data_tests: [not_null]
+
+
+  - name: stg_commerce__payments
+    description: "Movimentações financeiras de recebimentos e estornos, limpas e tipadas."
+
+    data_tests:
+      - relationships_combination:
+          arguments:
+            to: ref('stg_commerce__payment_installments')
+            from_columns: [order_key, installment_number]
+            to_columns: [order_key, installment_number]
+
+    columns:
+      - name: payment_id
+        data_tests: [unique, not_null]
+
+      - name: order_key
+        data_tests: [not_null]
+
+      - name: installment_number
+        data_tests: [not_null]
+
+      - name: payment_type
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['receipt', 'refund']
+
+      - name: payment_amount
+        data_tests: [not_null]
+
+      - name: payment_date
+        data_tests: [not_null]
+
+      - name: payment_method
+        data_tests: [not_null]
+
+      - name: currency_code
+        data_tests: [not_null]
+
+      - name: ingestion_batch_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_commerce__payment_ingestion_batches')
+                field: payment_batch_id
+
+      - name: loaded_at
+        data_tests: [not_null]

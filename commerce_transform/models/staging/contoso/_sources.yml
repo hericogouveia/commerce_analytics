@@ -1,0 +1,131 @@
+version: 2
+
+sources:
+  - name: contoso
+    schema: raw
+    description: "Dados comerciais importados da base Contoso."
+
+    tables:
+
+      - name: customer
+        description: "Cadastro de clientes."
+        columns:
+          - name: customerkey
+            data_tests:
+              - unique
+              - not_null
+
+      - name: product
+        description: "Cadastro de produtos."
+        columns:
+          - name: productkey
+            data_tests:
+              - unique
+              - not_null
+
+      - name: store
+        description: "Cadastro de lojas."
+        columns:
+          - name: storekey
+            data_tests:
+              - unique
+              - not_null
+
+      - name: date
+        description: "Calendario de referencia."
+        columns:
+          - name: datekey
+            data_tests:
+              - unique
+              - not_null
+
+      - name: currencyexchange
+        description: "Taxas de cambio."
+
+        data_tests:
+          - unique_combination:
+              arguments:
+                column_names:
+                  - date
+                  - fromcurrency
+                  - tocurrency
+
+        columns:
+          - name: date
+            data_tests:
+              - not_null
+
+          - name: fromcurrency
+            data_tests:
+              - not_null
+
+          - name: tocurrency
+            data_tests:
+              - not_null
+
+          - name: exchange
+            data_tests:
+              - not_null
+
+      - name: orders
+        description: "Cabecalho dos pedidos."
+        columns:
+          - name: orderkey
+            data_tests:
+              - unique
+              - not_null
+
+          - name: customerkey
+            data_tests:
+              - not_null
+              - relationships:
+                  arguments:
+                    to: source('contoso', 'customer')
+                    field: customerkey
+
+          - name: storekey
+            data_tests:
+              - not_null
+              - relationships:
+                  arguments:
+                    to: source('contoso', 'store')
+                    field: storekey
+
+          - name: orderdate
+            data_tests:
+              - not_null
+
+          - name: currencycode
+            data_tests:
+              - not_null
+
+      - name: orderrows
+        description: "Itens dos pedidos."
+
+        data_tests:
+          - unique_combination:
+              arguments:
+                column_names:
+                  - orderkey
+                  - linenumber
+
+        columns:
+          - name: orderkey
+            data_tests:
+              - not_null
+              - relationships:
+                  arguments:
+                    to: source('contoso', 'orders')
+                    field: orderkey
+
+          - name: linenumber
+            data_tests:
+              - not_null
+
+          - name: productkey
+            data_tests:
+              - not_null
+              - relationships:
+                  arguments:
+                    to: source('contoso', 'product')
+                    field: productkey

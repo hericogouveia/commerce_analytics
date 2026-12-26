@@ -1,0 +1,44 @@
+version: 2
+
+models:
+
+  - name: int_order_items__enriched
+    description: "Itens enriquecidos com pedidos e conversao cambial."
+
+    data_tests:
+      - unique_combination:
+          arguments:
+            column_names:
+              - order_key
+              - line_number
+
+    columns:
+      - name: order_key
+        data_tests: [not_null]
+
+      - name: line_number
+        data_tests: [not_null]
+
+      - name: product_key
+        data_tests: [not_null]
+
+      - name: customer_key
+        data_tests: [not_null]
+
+      - name: store_key
+        data_tests: [not_null]
+
+      - name: order_date
+        data_tests: [not_null]
+
+      - name: currency_code
+        data_tests: [not_null]
+
+      - name: exchange_rate_usd_to_local
+        data_tests: [not_null]
+
+      - name: net_amount_usd
+        data_tests: [not_null]
+
+      - name: net_amount_local
+        data_tests: [not_null]

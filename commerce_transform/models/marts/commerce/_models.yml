@@ -1,0 +1,337 @@
+version: 2
+
+models:
+
+  - name: dim_customer
+    config:
+      contract:
+        enforced: true
+
+    columns:
+      - name: customer_key
+        data_type: bigint
+        constraints:
+          - type: primary_key
+        data_tests: [unique, not_null]
+
+      - {name: geo_area_key, data_type: bigint}
+      - {name: source_start_date, data_type: date}
+      - {name: source_end_date, data_type: date}
+      - {name: continent, data_type: text}
+      - {name: gender, data_type: text}
+      - {name: city, data_type: text}
+      - {name: state, data_type: text}
+      - {name: state_full, data_type: text}
+      - {name: country_code, data_type: text}
+      - {name: country_name, data_type: text}
+      - {name: source_age, data_type: integer}
+      - {name: ingestion_batch_id, data_type: uuid}
+      - {name: loaded_at, data_type: "timestamp with time zone"}
+
+
+  - name: dim_product
+    description: "Dimensao de produtos e categorias."
+
+    config:
+      contract:
+        enforced: true
+
+    columns:
+      - name: product_key
+        data_type: bigint
+        constraints:
+          - type: primary_key
+        data_tests: [unique, not_null]
+
+      - {name: product_code, data_type: text}
+      - {name: product_name, data_type: text}
+      - {name: manufacturer, data_type: text}
+      - {name: brand, data_type: text}
+      - {name: color, data_type: text}
+      - {name: weight_unit, data_type: text}
+      - {name: weight, data_type: numeric}
+      - {name: catalog_cost, data_type: numeric}
+      - {name: catalog_price, data_type: numeric}
+      - {name: category_key, data_type: bigint}
+      - {name: category_name, data_type: text}
+      - {name: subcategory_key, data_type: bigint}
+      - {name: subcategory_name, data_type: text}
+      - {name: ingestion_batch_id, data_type: uuid}
+      - {name: loaded_at, data_type: "timestamp with time zone"}
+
+
+  - name: dim_store
+    config:
+      contract:
+        enforced: true
+
+    columns:
+      - name: store_key
+        data_type: bigint
+        constraints:
+          - type: primary_key
+        data_tests: [unique, not_null]
+
+      - {name: store_code, data_type: text}
+      - {name: geo_area_key, data_type: bigint}
+      - {name: country_code, data_type: text}
+      - {name: country_name, data_type: text}
+      - {name: state, data_type: text}
+      - {name: open_date, data_type: date}
+      - {name: close_date, data_type: date}
+      - {name: store_description, data_type: text}
+      - {name: square_meters, data_type: numeric}
+      - {name: store_status, data_type: text}
+      - {name: ingestion_batch_id, data_type: uuid}
+      - {name: loaded_at, data_type: "timestamp with time zone"}
+
+
+  - name: dim_date
+    config:
+      contract:
+        enforced: true
+
+    columns:
+      - name: date_key
+        data_type: bigint
+        constraints:
+          - type: primary_key
+        data_tests: [unique, not_null]
+
+      - {name: calendar_date, data_type: date}
+      - {name: year, data_type: integer}
+      - {name: year_quarter, data_type: text}
+      - {name: year_quarter_number, data_type: integer}
+      - {name: quarter, data_type: text}
+      - {name: year_month, data_type: text}
+      - {name: year_month_short, data_type: text}
+      - {name: year_month_number, data_type: integer}
+      - {name: month, data_type: text}
+      - {name: month_short, data_type: text}
+      - {name: month_number, data_type: integer}
+      - {name: day_of_week, data_type: text}
+      - {name: day_of_week_short, data_type: text}
+      - {name: day_of_week_number, data_type: integer}
+      - {name: working_day, data_type: boolean}
+      - {name: working_day_number, data_type: integer}
+      - {name: ingestion_batch_id, data_type: uuid}
+      - {name: loaded_at, data_type: "timestamp with time zone"}
+
+
+  - name: dim_currency
+    description: "Dimensao das moedas comerciais."
+
+    config:
+      contract:
+        enforced: true
+
+    columns:
+      - name: currency_code
+        data_type: text
+        constraints:
+          - type: primary_key
+        data_tests: [unique, not_null]
+
+  - name: fct_order_items
+    description: "Fato de vendas na granularidade de item do pedido."
+
+    config:
+      contract:
+        enforced: true
+
+    constraints:
+      - type: primary_key
+        columns: [order_key, line_number]
+
+    data_tests:
+      - unique_combination:
+          arguments:
+            column_names: [order_key, line_number]
+
+    columns:
+      - name: order_key
+        data_type: bigint
+        data_tests: [not_null]
+
+      - name: line_number
+        data_type: integer
+        data_tests: [not_null]
+
+      - name: product_key
+        data_type: bigint
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_product')
+                field: product_key
+
+      - name: customer_key
+        data_type: bigint
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customer')
+                field: customer_key
+
+      - name: store_key
+        data_type: bigint
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_store')
+                field: store_key
+
+      - name: order_date_key
+        data_type: bigint
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+
+      - name: delivery_date_key
+        data_type: bigint
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+
+      - name: currency_code
+        data_type: text
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_currency')
+                field: currency_code
+
+      - name: quantity
+        data_type: integer
+        data_tests: [not_null]
+
+      - {name: unit_price_usd, data_type: "numeric(22,8)"}
+      - {name: net_price_usd, data_type: "numeric(22,8)"}
+      - {name: unit_cost_usd, data_type: "numeric(22,8)"}
+      - {name: gross_amount_usd, data_type: "numeric(22,8)"}
+
+      - name: net_amount_usd
+        data_type: "numeric(22,8)"
+        data_tests: [not_null]
+
+      - {name: discount_amount_usd, data_type: "numeric(22,8)"}
+      - {name: cost_amount_usd, data_type: "numeric(22,8)"}
+      - {name: gross_margin_usd, data_type: "numeric(22,8)"}
+
+      - name: exchange_rate_usd_to_local
+        data_type: "numeric(18,8)"
+        data_tests: [not_null]
+
+      - {name: gross_amount_local, data_type: "numeric(32,16)"}
+
+      - name: net_amount_local
+        data_type: "numeric(32,16)"
+        data_tests: [not_null]
+
+      - {name: discount_amount_local, data_type: "numeric(32,16)"}
+      - {name: cost_amount_local, data_type: "numeric(32,16)"}
+      - {name: gross_margin_local, data_type: "numeric(32,16)"}
+
+      - {name: item_batch_id, data_type: uuid}
+      - {name: order_batch_id, data_type: uuid}
+      - {name: exchange_batch_id, data_type: uuid}
+      - {name: loaded_at, data_type: "timestamp with time zone"}
+
+  - name: fct_orders
+    description: "Fato comercial na granularidade de pedido."
+
+    config:
+      contract:
+        enforced: true
+
+    columns:
+
+      - name: order_key
+        data_type: bigint
+        constraints:
+          - type: primary_key
+        data_tests: [unique, not_null]
+
+      - name: customer_key
+        data_type: bigint
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customer')
+                field: customer_key
+
+      - name: store_key
+        data_type: bigint
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_store')
+                field: store_key
+
+      - name: order_date_key
+        data_type: bigint
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+
+      - name: delivery_date_key
+        data_type: bigint
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+
+      - name: currency_code
+        data_type: text
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_currency')
+                field: currency_code
+
+      - {name: delivery_days, data_type: integer}
+
+      - name: item_count
+        data_type: bigint
+        data_tests: [not_null]
+
+      - name: total_quantity
+        data_type: bigint
+        data_tests: [not_null]
+
+      - {name: gross_amount_usd, data_type: "numeric(28,8)"}
+
+      - name: net_amount_usd
+        data_type: "numeric(28,8)"
+        data_tests: [not_null]
+
+      - {name: discount_amount_usd, data_type: "numeric(28,8)"}
+      - {name: cost_amount_usd, data_type: "numeric(28,8)"}
+      - {name: gross_margin_usd, data_type: "numeric(28,8)"}
+      - {name: gross_amount_local, data_type: "numeric(38,16)"}
+
+      - name: net_amount_local
+        data_type: "numeric(38,16)"
+        data_tests: [not_null]
+
+      - {name: discount_amount_local, data_type: "numeric(38,16)"}
+      - {name: cost_amount_local, data_type: "numeric(38,16)"}
+      - {name: gross_margin_local, data_type: "numeric(38,16)"}
+      - {name: order_batch_id, data_type: uuid}
+      - {name: loaded_at, data_type: "timestamp with time zone"}
