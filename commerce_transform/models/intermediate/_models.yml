@@ -42,3 +42,105 @@ models:
 
       - name: net_amount_local
         data_tests: [not_null]
+
+  - name: int_payments__by_installment
+    description: "Consolidação das movimentações financeiras por pedido e parcela."
+
+    data_tests:
+      - unique_combination:
+          arguments:
+            column_names: [order_key, installment_number]
+
+    columns:
+
+      - name: order_key
+        data_tests: [not_null]
+
+      - name: installment_number
+        data_tests: [not_null]
+
+      - name: payment_count
+        data_tests: [not_null]
+
+      - name: receipt_count
+        data_tests: [not_null]
+
+      - name: refund_count
+        data_tests: [not_null]
+
+      - name: received_amount
+        data_tests: [not_null]
+
+      - name: refund_amount
+        data_tests: [not_null]
+
+      - name: net_received_amount
+        data_tests: [not_null]
+
+  - name: int_payment_installments__reconciled
+    description: "Conciliação financeira por pedido e parcela."
+
+    data_tests:
+      - unique_combination:
+          arguments:
+            column_names: [order_key, installment_number]
+
+    columns:
+
+      - name: order_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_contoso__orders')
+                field: order_key
+
+      - name: installment_number
+        data_tests: [not_null]
+
+      - name: currency_code
+        data_tests: [not_null]
+
+      - name: due_date
+        data_tests: [not_null]
+
+      - name: as_of_date
+        data_tests: [not_null]
+
+      - name: payable_amount
+        data_tests: [not_null]
+
+      - name: net_received_amount
+        data_tests: [not_null]
+
+      - name: balance_amount
+        data_tests: [not_null]
+
+      - name: outstanding_amount
+        data_tests: [not_null]
+
+      - name: overpayment_amount
+        data_tests: [not_null]
+
+      - name: overdue_amount
+        data_tests: [not_null]
+
+      - name: days_overdue
+        data_tests: [not_null]
+
+      - name: is_overdue
+        data_tests: [not_null]
+
+      - name: settlement_status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['paid', 'unpaid', 'partially_paid', 'overpaid']
+
+      - name: due_status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['settled', 'overdue', 'due_today', 'not_due']
