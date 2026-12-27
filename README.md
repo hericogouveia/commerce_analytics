@@ -103,12 +103,50 @@ O projeto utiliza testes nativos e personalizados do dbt para validar:
 
 ## Camada de apresentação
 
-Os resultados serão disponibilizados por meio de um
-dashboard HTML interativo, utilizando dados extraídos
-da camada Gold, sem dependência de ferramentas
-proprietárias de visualização.
+O projeto disponibiliza uma aplicação web desenvolvida com
+FastAPI, HTML, CSS e JavaScript, integrada aos marts analíticos
+do PostgreSQL.
 
-A publicação será realizada via GitHub Pages.
+### Módulos analíticos
+
+- Visão executiva
+- Análise comercial
+- Análise financeira e cambial
+- Gestão de recebíveis e aging
+- Monitoramento da qualidade dos dados
+
+### Execução da aplicação
+
+```powershell
+python -m uvicorn api.main:app --reload --host 127.0.0.1 --port 8000
+```
+
+- Dashboard: http://127.0.0.1:8000/dashboard/
+- Documentação da API: http://127.0.0.1:8000/docs
+- Health check: http://127.0.0.1:8000/health
+
+## Qualidade e validação
+
+| Indicador | Resultado |
+|---|---:|
+| Modelos dbt | 26 |
+| Testes dbt aprovados | 419 |
+| Testes da aplicação aprovados | 17 |
+| Total de testes aprovados | 436 |
+| Taxa de aprovação | 100% |
+
+Os testes abrangem integridade referencial, unicidade,
+reconciliação financeira, consistência monetária,
+validação de parâmetros da API e disponibilidade
+dos arquivos estáticos do dashboard.
+
+```powershell
+python -m pytest .\tests\test_api.py -v
+```
+
+## Versão
+
+v0.4.0 — FastAPI, dashboard analítico e testes da aplicação.
 
 ## Autor
 

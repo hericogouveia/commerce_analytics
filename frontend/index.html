@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="Commerce Analytics — dashboard comercial, financeiro e de qualidade de dados.">
+  <title>Commerce Analytics</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="dashboard.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar" aria-label="Navegação principal">
+      <a class="brand" href="#executivo" aria-label="Commerce Analytics, início">
+        <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M8 27V14l12-7 12 7v13l-12 7z" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M8 14l12 7 12-7M20 21v13M14 24l6 3 6-3" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></svg></div>
+        <span><strong>Commerce</strong><small>Analytics</small></span>
+      </a>
+      <nav class="navigation" id="navigation">
+        <button class="nav-button active" data-view="executivo" aria-current="page"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Visão executiva</button>
+        <button class="nav-button" data-view="comercial"><svg viewBox="0 0 24 24"><path d="M3 20h18M5 17v-5M11 17V7M17 17V3"/></svg>Comercial</button>
+        <button class="nav-button" data-view="financeiro"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg>Financeiro</button>
+        <button class="nav-button" data-view="recebiveis"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></svg>Recebíveis</button>
+        <button class="nav-button" data-view="qualidade"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v5c0 5-3 8-8 10-5-2-8-5-8-10V6zM8 12l3 3 5-6"/></svg>Qualidade de dados</button>
+      </nav>
+      <div class="sidebar-foot">
+        <span class="connection"><i id="connection-dot"></i><span id="connection-text">Verificando API</span></span>
+        <a href="/docs" target="_blank" rel="noopener">Documentação da API <span aria-hidden="true">↗</span></a>
+        <div class="version">Commerce Analytics · v0.4.0</div>
+      </div>
+    </aside>
+
+    <main class="main" id="main">
+      <header class="header">
+        <div>
+          <h1 id="page-title">Visão executiva</h1>
+          <p class="subtitle" id="page-subtitle">Desempenho comercial, caixa e posição de recebíveis.</p>
+        </div>
+        <button class="button secondary refresh" id="refresh" aria-label="Atualizar dados">
+          <svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></svg> Atualizar
+        </button>
+      </header>
+
+      <section class="filters" id="global-filters" aria-label="Filtros gerais">
+        <div class="filter-field"><label for="country">Mercado / canal</label><select id="country"><option value="">Todos</option></select></div>
+        <div class="filter-field"><label for="store">Loja</label><select id="store"><option value="">Todas</option></select></div>
+        <div class="filter-field"><label for="currency">Moeda de origem</label><select id="currency"><option value="">Todas</option></select></div>
+        <button class="button ghost" id="clear-filters">Limpar filtros</button>
+      </section>
+      <section class="context-controls" id="context-controls" aria-label="Filtros da página"></section>
+      <div id="scope-note" class="scope-note" aria-live="polite"></div>
+      <div id="content" aria-live="polite" aria-busy="true">
+        <div class="loading"><span class="spinner"></span>Conectando à API…</div>
+      </div>
+      <footer class="footer">Dados Contoso e movimentações financeiras simuladas · PostgreSQL, dbt e FastAPI</footer>
+    </main>
+  </div>
+</body>
+</html>
