@@ -452,6 +452,17 @@ models:
         data_type: "timestamp with time zone"
         data_tests: [not_null]
 
+      - {name: exchange_rate_usd_to_local_order, data_type: numeric, data_tests: [not_null]}
+      - {name: exchange_rate_usd_to_local_payment, data_type: numeric, data_tests: [not_null]}
+
+      - {name: payment_amount_usd_order, data_type: "numeric(38,16)", data_tests: [not_null]}
+      - {name: receipt_amount_usd_order, data_type: "numeric(38,16)", data_tests: [not_null]}
+      - {name: refund_amount_usd_order, data_type: "numeric(38,16)", data_tests: [not_null]}
+
+      - {name: payment_amount_usd_payment, data_type: "numeric(38,16)", data_tests: [not_null]}
+      - {name: receipt_amount_usd_payment, data_type: "numeric(38,16)", data_tests: [not_null]}
+      - {name: refund_amount_usd_payment, data_type: "numeric(38,16)", data_tests: [not_null]}
+
   - name: fct_payment_installments
     description: "Fato de parcelas financeiras, saldos devedores e aging de recebíveis."
 
@@ -583,4 +594,409 @@ models:
 
       - {name: order_batch_id, data_type: uuid, data_tests: [not_null]}
       - {name: payment_batch_id, data_type: uuid, data_tests: [not_null]}
+      - {name: loaded_at, data_type: "timestamp with time zone", data_tests: [not_null]}
+
+      - {name: exchange_rate_usd_to_local_order, data_type: numeric, data_tests: [not_null]}
+      - {name: exchange_rate_usd_to_local_as_of, data_type: numeric, data_tests: [not_null]}
+
+      - {name: expected_amount_usd_order, data_type: "numeric(38,16)", data_tests: [not_null]}
+      - {name: discount_amount_usd_order, data_type: "numeric(38,16)", data_tests: [not_null]}
+      - {name: payable_amount_usd_order, data_type: "numeric(38,16)", data_tests: [not_null]}
+      - {name: received_amount_usd_order, data_type: "numeric(38,16)", data_tests: [not_null]}
+      - {name: refund_amount_usd_order, data_type: "numeric(38,16)", data_tests: [not_null]}
+      - {name: net_received_amount_usd_order, data_type: "numeric(38,16)", data_tests: [not_null]}
+      - {name: balance_amount_usd_order, data_type: "numeric(38,16)", data_tests: [not_null]}
+      - {name: outstanding_amount_usd_order, data_type: "numeric(38,16)", data_tests: [not_null]}
+      - {name: overpayment_amount_usd_order, data_type: "numeric(38,16)", data_tests: [not_null]}
+      - {name: overdue_amount_usd_order, data_type: "numeric(38,16)", data_tests: [not_null]}
+
+      - {name: balance_amount_usd_as_of, data_type: "numeric(38,16)", data_tests: [not_null]}
+      - {name: outstanding_amount_usd_as_of, data_type: "numeric(38,16)", data_tests: [not_null]}
+      - {name: overpayment_amount_usd_as_of, data_type: "numeric(38,16)", data_tests: [not_null]}
+      - {name: overdue_amount_usd_as_of, data_type: "numeric(38,16)", data_tests: [not_null]}
+
+  - name: mart_receivables_summary
+    description: "Indicadores agregados de recebíveis por referência, loja, moeda, situação e aging."
+
+    config:
+      contract:
+        enforced: true
+
+    constraints:
+      - type: primary_key
+        columns:
+          - as_of_date_key
+          - store_key
+          - currency_code
+          - settlement_status
+          - aging_bucket
+
+    data_tests:
+      - unique_combination:
+          arguments:
+            column_names:
+              - as_of_date_key
+              - store_key
+              - currency_code
+              - settlement_status
+              - aging_bucket
+
+      - aggregate_reconciliation:
+          arguments:
+            source_model: ref('fct_payment_installments')
+
+            dimensions:
+              - as_of_date_key
+              - store_key
+              - currency_code
+              - settlement_status
+              - aging_bucket
+              - aging_bucket_order
+
+            measures:
+              installment_count: "COUNT(*)"
+              outstanding_installment_count: "COUNT(*) FILTER (WHERE outstanding_amount_local > 0)"
+              overdue_installment_count: "COUNT(*) FILTER (WHERE is_overdue)"
+              payable_amount_local: "SUM(payable_amount_local)"
+              net_received_amount_local: "SUM(net_received_amount_local)"
+              outstanding_amount_local: "SUM(outstanding_amount_local)"
+              overdue_amount_local: "SUM(overdue_amount_local)"
+              payable_amount_usd_order: "SUM(payable_amount_usd_order)"
+              net_received_amount_usd_order: "SUM(net_received_amount_usd_order)"
+              outstanding_amount_usd_as_of: "SUM(outstanding_amount_usd_as_of)"
+              overdue_amount_usd_as_of: "SUM(overdue_amount_usd_as_of)"
+
+    columns:
+
+      - name: as_of_date_key
+        data_type: bigint
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+
+      - name: store_key
+        data_type: bigint
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_store')
+                field: store_key
+
+      - name: currency_code
+        data_type: text
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_currency')
+                field: currency_code
+
+      - {name: settlement_status, data_type: text, data_tests: [not_null]}
+      - {name: aging_bucket, data_type: text, data_tests: [not_null]}
+      - {name: aging_bucket_order, data_type: integer, data_tests: [not_null]}
+
+      - {name: installment_count, data_type: bigint, data_tests: [not_null]}
+      - {name: outstanding_installment_count, data_type: bigint, data_tests: [not_null]}
+      - {name: overdue_installment_count, data_type: bigint, data_tests: [not_null]}
+
+      - {name: expected_amount_local, data_type: "numeric(38,2)", data_tests: [not_null]}
+      - {name: discount_amount_local, data_type: "numeric(38,2)", data_tests: [not_null]}
+      - {name: payable_amount_local, data_type: "numeric(38,2)", data_tests: [not_null]}
+      - {name: net_received_amount_local, data_type: "numeric(38,2)", data_tests: [not_null]}
+      - {name: outstanding_amount_local, data_type: "numeric(38,2)", data_tests: [not_null]}
+      - {name: overdue_amount_local, data_type: "numeric(38,2)", data_tests: [not_null]}
+      - {name: overpayment_amount_local, data_type: "numeric(38,2)", data_tests: [not_null]}
+
+      - {name: expected_amount_usd_order, data_type: "numeric(38,16)", data_tests: [not_null]}
+      - {name: discount_amount_usd_order, data_type: "numeric(38,16)", data_tests: [not_null]}
+      - {name: payable_amount_usd_order, data_type: "numeric(38,16)", data_tests: [not_null]}
+      - {name: net_received_amount_usd_order, data_type: "numeric(38,16)", data_tests: [not_null]}
+
+      - {name: outstanding_amount_usd_as_of, data_type: "numeric(38,16)", data_tests: [not_null]}
+      - {name: overdue_amount_usd_as_of, data_type: "numeric(38,16)", data_tests: [not_null]}
+      - {name: overpayment_amount_usd_as_of, data_type: "numeric(38,16)", data_tests: [not_null]}
+
+      - {name: loaded_at, data_type: "timestamp with time zone", data_tests: [not_null]}
+
+  - name: mart_cash_flow_daily
+    description: "Fluxo de caixa diário agregado por referência, loja, moeda e meio de pagamento."
+
+    config:
+      contract:
+        enforced: true
+
+    constraints:
+      - type: primary_key
+        columns:
+          - payment_date_key
+          - as_of_date_key
+          - store_key
+          - currency_code
+          - payment_method
+
+    data_tests:
+      - unique_combination:
+          arguments:
+            column_names:
+              - payment_date_key
+              - as_of_date_key
+              - store_key
+              - currency_code
+              - payment_method
+
+      - aggregate_reconciliation:
+          arguments:
+            source_model: ref('fct_payments')
+
+            dimensions:
+              - payment_date_key
+              - as_of_date_key
+              - store_key
+              - currency_code
+              - payment_method
+
+            measures:
+              movement_count: "COUNT(*)"
+              receipt_count: "COUNT(*) FILTER (WHERE payment_type = 'receipt')"
+              refund_count: "COUNT(*) FILTER (WHERE payment_type = 'refund')"
+              received_amount_local: "SUM(receipt_amount_local)"
+              refund_amount_local: "SUM(refund_amount_local)"
+              net_received_amount_local: "SUM(payment_amount_local)"
+              net_received_amount_usd_order: "SUM(payment_amount_usd_order)"
+              net_received_amount_usd_payment: "SUM(payment_amount_usd_payment)"
+              fx_difference_usd: "SUM(payment_amount_usd_payment - payment_amount_usd_order)"
+
+    columns:
+
+      - name: payment_date_key
+        data_type: bigint
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+
+      - name: as_of_date_key
+        data_type: bigint
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+
+      - name: store_key
+        data_type: bigint
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_store')
+                field: store_key
+
+      - name: currency_code
+        data_type: text
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_currency')
+                field: currency_code
+
+      - name: payment_method
+        data_type: text
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['credit_card', 'debit_card', 'bank_transfer']
+
+      - {name: movement_count, data_type: bigint, data_tests: [not_null]}
+      - {name: receipt_count, data_type: bigint, data_tests: [not_null]}
+      - {name: refund_count, data_type: bigint, data_tests: [not_null]}
+
+      - {name: received_amount_local, data_type: "numeric(38,2)", data_tests: [not_null]}
+      - {name: refund_amount_local, data_type: "numeric(38,2)", data_tests: [not_null]}
+      - {name: net_received_amount_local, data_type: "numeric(38,2)", data_tests: [not_null]}
+
+      - {name: received_amount_usd_order, data_type: "numeric(38,16)", data_tests: [not_null]}
+      - {name: refund_amount_usd_order, data_type: "numeric(38,16)", data_tests: [not_null]}
+      - {name: net_received_amount_usd_order, data_type: "numeric(38,16)", data_tests: [not_null]}
+
+      - {name: received_amount_usd_payment, data_type: "numeric(38,16)", data_tests: [not_null]}
+      - {name: refund_amount_usd_payment, data_type: "numeric(38,16)", data_tests: [not_null]}
+      - {name: net_received_amount_usd_payment, data_type: "numeric(38,16)", data_tests: [not_null]}
+
+      - {name: fx_difference_usd, data_type: "numeric(38,16)", data_tests: [not_null]}
+      - {name: loaded_at, data_type: "timestamp with time zone", data_tests: [not_null]}
+
+  - name: mart_sales_summary
+    description: "Indicadores comerciais diários agregados por loja e moeda."
+
+    config:
+      contract:
+        enforced: true
+
+    constraints:
+      - type: primary_key
+        columns:
+          - order_date_key
+          - store_key
+          - currency_code
+
+    data_tests:
+      - unique_combination:
+          arguments:
+            column_names:
+              - order_date_key
+              - store_key
+              - currency_code
+
+      - aggregate_reconciliation:
+          arguments:
+            source_model: ref('fct_orders')
+
+            dimensions:
+              - order_date_key
+              - store_key
+              - currency_code
+
+            measures:
+              order_count: "COUNT(*)"
+              item_count: "SUM(item_count)"
+              total_quantity: "SUM(total_quantity)"
+              gross_amount_usd: "SUM(gross_amount_usd)"
+              net_amount_usd: "SUM(net_amount_usd)"
+              discount_amount_usd: "SUM(discount_amount_usd)"
+              cost_amount_usd: "SUM(cost_amount_usd)"
+              gross_margin_usd: "SUM(gross_margin_usd)"
+
+    columns:
+
+      - name: order_date_key
+        data_type: bigint
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+
+      - name: store_key
+        data_type: bigint
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_store')
+                field: store_key
+
+      - name: currency_code
+        data_type: text
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_currency')
+                field: currency_code
+
+      - {name: order_count, data_type: bigint, data_tests: [not_null]}
+      - {name: item_count, data_type: bigint, data_tests: [not_null]}
+      - {name: total_quantity, data_type: bigint, data_tests: [not_null]}
+
+      - {name: gross_amount_usd, data_type: "numeric(38,8)", data_tests: [not_null]}
+      - {name: gross_amount_local, data_type: "numeric(38,16)", data_tests: [not_null]}
+
+      - {name: net_amount_usd, data_type: "numeric(38,8)", data_tests: [not_null]}
+      - {name: net_amount_local, data_type: "numeric(38,16)", data_tests: [not_null]}
+
+      - {name: discount_amount_usd, data_type: "numeric(38,8)", data_tests: [not_null]}
+      - {name: discount_amount_local, data_type: "numeric(38,16)", data_tests: [not_null]}
+
+      - {name: cost_amount_usd, data_type: "numeric(38,8)", data_tests: [not_null]}
+      - {name: cost_amount_local, data_type: "numeric(38,16)", data_tests: [not_null]}
+
+      - {name: gross_margin_usd, data_type: "numeric(38,8)", data_tests: [not_null]}
+      - {name: gross_margin_local, data_type: "numeric(38,16)", data_tests: [not_null]}
+
+      - {name: loaded_at, data_type: "timestamp with time zone", data_tests: [not_null]}
+
+  - name: mart_sales_product_summary
+    description: "Desempenho comercial mensal agregado por produto, loja e moeda."
+
+    config:
+      contract:
+        enforced: true
+
+    constraints:
+      - type: primary_key
+        columns:
+          - order_month
+          - product_key
+          - store_key
+          - currency_code
+
+    data_tests:
+      - unique_combination:
+          arguments:
+            column_names:
+              - order_month
+              - product_key
+              - store_key
+              - currency_code
+
+    columns:
+
+      - {name: order_month, data_type: date, data_tests: [not_null]}
+
+      - name: product_key
+        data_type: bigint
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_product')
+                field: product_key
+
+      - name: store_key
+        data_type: bigint
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_store')
+                field: store_key
+
+      - name: currency_code
+        data_type: text
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_currency')
+                field: currency_code
+
+      - {name: item_count, data_type: bigint, data_tests: [not_null]}
+      - {name: total_quantity, data_type: bigint, data_tests: [not_null]}
+
+      - {name: gross_amount_usd, data_type: "numeric(38,8)", data_tests: [not_null]}
+      - {name: gross_amount_local, data_type: "numeric(38,16)", data_tests: [not_null]}
+
+      - {name: net_amount_usd, data_type: "numeric(38,8)", data_tests: [not_null]}
+      - {name: net_amount_local, data_type: "numeric(38,16)", data_tests: [not_null]}
+
+      - {name: discount_amount_usd, data_type: "numeric(38,8)", data_tests: [not_null]}
+      - {name: discount_amount_local, data_type: "numeric(38,16)", data_tests: [not_null]}
+
+      - {name: cost_amount_usd, data_type: "numeric(38,8)", data_tests: [not_null]}
+      - {name: cost_amount_local, data_type: "numeric(38,16)", data_tests: [not_null]}
+
+      - {name: gross_margin_usd, data_type: "numeric(38,8)", data_tests: [not_null]}
+      - {name: gross_margin_local, data_type: "numeric(38,16)", data_tests: [not_null]}
+
       - {name: loaded_at, data_type: "timestamp with time zone", data_tests: [not_null]}

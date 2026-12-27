@@ -60,65 +60,44 @@ O projeto utiliza testes nativos e personalizados do dbt para validar:
 - Consistência monetária.
 - Reconciliação de itens dos pedidos.
 
-## Status do projeto — v0.2.0
+## Status do projeto — v0.3.0
 
-O módulo comercial e financeiro está implementado e validado,
-abrangendo as camadas Bronze, Silver e Gold.
+### Evolução da camada analítica
 
-### Modelagem financeira
+- Conversão cambial em USD por data do pedido,
+  da movimentação e da posição financeira.
+- Reconciliação dos valores convertidos.
+- Construção de quatro marts analíticos.
+- Implementação de testes genéricos de agregação.
+- Exportação automatizada dos indicadores
+  de qualidade a partir dos artefatos dbt.
 
-- Geração de parcelas e movimentações financeiras simuladas.
-- Tratamento de descontos, pagamentos parciais e estornos.
-- Conciliação entre valores comerciais e financeiros.
-- Cálculo de saldo devedor e inadimplência.
-- Classificação de recebíveis por faixas de atraso (aging).
-- Rastreabilidade dos lotes de ingestão.
-- Contratos de dados nas tabelas fato.
+### Marts analíticos
 
-### Tabelas fato financeiras
-
-| Modelo | Granularidade | Registros |
-|---|---|---:|
-| fct_payments | Movimentação financeira | 209.335 |
-| fct_payment_installments | Pedido e parcela | 289.427 |
-
-### Volumetria financeira
-
-| Indicador | Resultado |
+| Modelo | Registros |
 |---|---:|
-| Data de referência | 30/09/2016 |
-| Lotes financeiros | 2 |
-| Pedidos processados | 100.000 |
-| Parcelas | 289.427 |
-| Movimentações financeiras | 209.335 |
-| Parcelas quitadas | 160.013 |
-| Parcelas inadimplentes | 39.506 |
-| Moedas | 5 |
+| mart_receivables_summary | 788 |
+| mart_cash_flow_daily | 24.918 |
+| mart_sales_summary | 6.534 |
+| mart_sales_product_summary | 155.865 |
 
 ### Qualidade de dados
 
-Resultado da execução completa do dbt build:
-
 | Indicador | Resultado |
 |---|---:|
-| Modelos dbt | 22 |
-| Tabelas | 9 |
+| Modelos dbt | 26 |
+| Tabelas | 13 |
 | Views | 13 |
-| Testes de qualidade aprovados | 293 |
-| Operações aprovadas | 315/315 |
-| Erros | 0 |
-| Advertências | 0 |
-| Tempo de execução | 43,63 s |
-
-Os testes contemplam integridade referencial, unicidade,
-consistência monetária, cobertura de registros, reconciliação
-financeira e controle dos lotes de ingestão.
+| Testes aprovados | 419 |
+| Operações aprovadas | 445/445 |
+| Taxa de aprovação | 100% |
+| Tempo de execução | 61,74 s |
 
 ## Roadmap
 
 - [x] v0.1.0 — Infraestrutura, ingestão e modelagem comercial.
 - [x] v0.2.0 — Modelagem e conciliação financeira.
-- [ ] v0.3.0 — Conversão cambial e indicadores analíticos.
+- [x] v0.3.0 — Conversão cambial e indicadores analíticos.
 - [ ] v0.4.0 — Dashboard HTML interativo.
 - [ ] v0.5.0 — Ciência de dados e modelos preditivos.
 

@@ -19,7 +19,23 @@ calendar AS (
         calendar_date
     FROM {{ ref('dim_date') }}
 
-)
+),
+
+exchange_rates AS (
+
+    SELECT
+        exchange_date,
+        to_currency,
+        exchange_rate,
+        loaded_at
+
+    FROM {{ ref('stg_contoso__currencyexchange') }}
+
+    WHERE from_currency = 'USD'
+
+),
+
+base AS (
 
 SELECT
     i.order_key,
@@ -104,8 +120,16 @@ SELECT
 
     GREATEST(
         i.loaded_at,
-        o.loaded_at
-    ) AS loaded_at
+        o.loaded_at,
+        fxo.loaded_at,
+        fxa.loaded_at
+    ) AS loaded_at,
+
+    fxo.exchange_rate
+        AS exchange_rate_usd_to_local_order,
+
+    fxa.exchange_rate
+        AS exchange_rate_usd_to_local_as_of
 
 FROM installments i
 
@@ -129,3 +153,54 @@ LEFT JOIN calendar lr
 
 LEFT JOIN calendar lp
     ON i.last_payment_date = lp.calendar_date
+
+LEFT JOIN exchange_rates fxo
+    ON o.order_date = fxo.exchange_date
+    AND i.currency_code = fxo.to_currency
+
+LEFT JOIN exchange_rates fxa
+    ON i.as_of_date = fxa.exchange_date
+    AND i.currency_code = fxa.to_currency
+
+)
+
+SELECT
+    *,
+
+    {% for metric in [
+        'expected',
+        'discount',
+        'payable',
+        'received',
+        'refund',
+        'net_received',
+        'balance',
+        'outstanding',
+        'overpayment',
+        'overdue'
+    ] %}
+
+    (
+        {{ metric }}_amount_local
+        / NULLIF(exchange_rate_usd_to_local_order, 0)
+    )::NUMERIC(38,16) AS {{ metric }}_amount_usd_order,
+
+    {% endfor %}
+
+    {% for metric in [
+        'balance',
+        'outstanding',
+        'overpayment',
+        'overdue'
+    ] %}
+
+    (
+        {{ metric }}_amount_local
+        / NULLIF(exchange_rate_usd_to_local_as_of, 0)
+    )::NUMERIC(38,16) AS {{ metric }}_amount_usd_as_of
+
+    {% if not loop.last %},{% endif %}
+
+    {% endfor %}
+
+FROM base

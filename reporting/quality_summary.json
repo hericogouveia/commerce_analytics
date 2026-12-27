@@ -1,0 +1,209 @@
+{
+  "generated_at": "2026-12-27T13:13:04.404953Z",
+  "dbt_version": "1.12.8",
+  "execution_seconds": 61.74,
+  "build_success": true,
+  "total_operations": 445,
+  "models": {
+    "total": 26,
+    "status": {
+      "success": 26
+    },
+    "materializations": {
+      "view": 13,
+      "table": 13
+    }
+  },
+  "tests": {
+    "total": 419,
+    "passed": 419,
+    "status": {
+      "pass": 419
+    },
+    "pass_rate": 100.0,
+    "by_type": {
+      "accepted_values": {
+        "pass": 7
+      },
+      "aggregate_reconciliation": {
+        "pass": 3
+      },
+      "not_null": {
+        "pass": 296
+      },
+      "relationships": {
+        "pass": 56
+      },
+      "relationships_combination": {
+        "pass": 2
+      },
+      "singular": {
+        "pass": 13
+      },
+      "unique": {
+        "pass": 27
+      },
+      "unique_combination": {
+        "pass": 15
+      }
+    }
+  },
+  "model_details": [
+    {
+      "name": "dim_currency",
+      "materialization": "table",
+      "status": "success",
+      "execution_seconds": 0.457
+    },
+    {
+      "name": "dim_customer",
+      "materialization": "table",
+      "status": "success",
+      "execution_seconds": 24.683
+    },
+    {
+      "name": "dim_date",
+      "materialization": "table",
+      "status": "success",
+      "execution_seconds": 0.293
+    },
+    {
+      "name": "dim_product",
+      "materialization": "table",
+      "status": "success",
+      "execution_seconds": 0.265
+    },
+    {
+      "name": "dim_store",
+      "materialization": "table",
+      "status": "success",
+      "execution_seconds": 0.252
+    },
+    {
+      "name": "fct_order_items",
+      "materialization": "table",
+      "status": "success",
+      "execution_seconds": 6.573
+    },
+    {
+      "name": "fct_orders",
+      "materialization": "table",
+      "status": "success",
+      "execution_seconds": 4.263
+    },
+    {
+      "name": "fct_payment_installments",
+      "materialization": "table",
+      "status": "success",
+      "execution_seconds": 12.139
+    },
+    {
+      "name": "fct_payments",
+      "materialization": "table",
+      "status": "success",
+      "execution_seconds": 6.96
+    },
+    {
+      "name": "int_order_items__enriched",
+      "materialization": "view",
+      "status": "success",
+      "execution_seconds": 0.175
+    },
+    {
+      "name": "int_payment_installments__reconciled",
+      "materialization": "view",
+      "status": "success",
+      "execution_seconds": 0.169
+    },
+    {
+      "name": "int_payments__by_installment",
+      "materialization": "view",
+      "status": "success",
+      "execution_seconds": 0.129
+    },
+    {
+      "name": "mart_cash_flow_daily",
+      "materialization": "table",
+      "status": "success",
+      "execution_seconds": 1.368
+    },
+    {
+      "name": "mart_receivables_summary",
+      "materialization": "table",
+      "status": "success",
+      "execution_seconds": 0.686
+    },
+    {
+      "name": "mart_sales_product_summary",
+      "materialization": "table",
+      "status": "success",
+      "execution_seconds": 3.504
+    },
+    {
+      "name": "mart_sales_summary",
+      "materialization": "table",
+      "status": "success",
+      "execution_seconds": 0.329
+    },
+    {
+      "name": "stg_commerce__payment_ingestion_batches",
+      "materialization": "view",
+      "status": "success",
+      "execution_seconds": 0.228
+    },
+    {
+      "name": "stg_commerce__payment_installments",
+      "materialization": "view",
+      "status": "success",
+      "execution_seconds": 0.095
+    },
+    {
+      "name": "stg_commerce__payments",
+      "materialization": "view",
+      "status": "success",
+      "execution_seconds": 0.086
+    },
+    {
+      "name": "stg_contoso__currencyexchange",
+      "materialization": "view",
+      "status": "success",
+      "execution_seconds": 0.26
+    },
+    {
+      "name": "stg_contoso__customer",
+      "materialization": "view",
+      "status": "success",
+      "execution_seconds": 0.118
+    },
+    {
+      "name": "stg_contoso__date",
+      "materialization": "view",
+      "status": "success",
+      "execution_seconds": 0.094
+    },
+    {
+      "name": "stg_contoso__orderrows",
+      "materialization": "view",
+      "status": "success",
+      "execution_seconds": 0.136
+    },
+    {
+      "name": "stg_contoso__orders",
+      "materialization": "view",
+      "status": "success",
+      "execution_seconds": 0.102
+    },
+    {
+      "name": "stg_contoso__product",
+      "materialization": "view",
+      "status": "success",
+      "execution_seconds": 0.106
+    },
+    {
+      "name": "stg_contoso__store",
+      "materialization": "view",
+      "status": "success",
+      "execution_seconds": 0.096
+    }
+  ]
+}
