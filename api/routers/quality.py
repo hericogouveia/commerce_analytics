@@ -40,6 +40,24 @@ def resumo():
 @router.get("/lotes")
 def lotes():
 
+    summary = resumo()
+
+    if summary.get("schema_version") == 2:
+        details = (summary.get("batches") or {}).get("details")
+        if not isinstance(details, list) or not details:
+            raise HTTPException(
+                status_code=503,
+                detail="Reconciliacao de lotes indisponivel na exportacao"
+            )
+        return details
+
+    # Backward compatibility for the original complete-build summary.
+    return reconcile_batches_live()
+
+
+def reconcile_batches_live():
+    """Fact-level reconciliation performed once during consolidated export."""
+
     return query("""
         WITH installments AS (
 

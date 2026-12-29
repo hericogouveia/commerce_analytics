@@ -1,0 +1,155 @@
+version: 2
+models:
+- name: mart_receivables_monthly_snapshot
+  description: Posição mensal de recebíveis sintéticos V2 consolidada por fechamento,
+    corte da simulação, loja, moeda, situação e aging. Saldos locais não são somáveis
+    entre moedas; valores USD order preservam o câmbio do pedido e USD as_of usam
+    o câmbio do fechamento. Posições não são aditivas no tempo.
+  data_tests:
+  - unique_combination:
+      arguments:
+        column_names:
+        - snapshot_date
+        - cutoff_date
+        - store_key
+        - currency_code
+        - settlement_status
+        - aging_bucket
+  columns:
+  - name: snapshot_date
+    description: Último dia do mês representado.
+    data_tests:
+    - not_null
+  - name: cutoff_date
+    description: Data-limite da simulação V2; não é a data de cada posição.
+    data_tests:
+    - not_null
+  - name: store_key
+    description: Loja do pedido.
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_store')
+          field: store_key
+  - name: currency_code
+    description: Moeda original da parcela.
+    data_tests:
+    - not_null
+  - name: settlement_status
+    description: Situação da parcela no fechamento histórico.
+    data_tests:
+    - not_null
+    - accepted_values:
+        arguments:
+          values:
+          - paid
+          - partially_paid
+          - unpaid
+          - overpaid
+  - name: aging_bucket
+    description: Faixa de atraso no fechamento histórico.
+    data_tests:
+    - not_null
+    - accepted_values:
+        arguments:
+          values:
+          - settled
+          - not_due
+          - due_today
+          - 01-30
+          - 31-60
+          - 61-90
+          - 91+
+  - name: aging_bucket_order
+    description: Ordem das faixas de aging.
+    data_tests:
+    - not_null
+  - name: snapshot_date_key
+    description: Chave da data de fechamento na dimensão calendário.
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_date')
+          field: date_key
+  - name: exchange_rate_usd_to_local_as_of
+    description: Unidades de moeda local por USD no fechamento.
+    data_tests:
+    - not_null
+  - name: installment_count
+    description: Parcelas de pedidos existentes até o fechamento, inclusive liquidadas.
+    data_tests:
+    - not_null
+  - name: outstanding_installment_count
+    description: Parcelas com saldo positivo no fechamento.
+    data_tests:
+    - not_null
+  - name: overdue_installment_count
+    description: Parcelas com saldo positivo e vencimento anterior ao fechamento.
+    data_tests:
+    - not_null
+  - name: expected_amount_local
+    description: Valor agregado por posição; moeda original; não agregar entre moedas.
+    data_tests:
+    - not_null
+  - name: discount_amount_local
+    description: Valor agregado por posição; moeda original; não agregar entre moedas.
+    data_tests:
+    - not_null
+  - name: payable_amount_local
+    description: Valor agregado por posição; moeda original; não agregar entre moedas.
+    data_tests:
+    - not_null
+  - name: net_received_amount_local
+    description: Valor agregado por posição; moeda original; não agregar entre moedas.
+    data_tests:
+    - not_null
+  - name: outstanding_amount_local
+    description: Valor agregado por posição; moeda original; não agregar entre moedas.
+    data_tests:
+    - not_null
+  - name: overdue_amount_local
+    description: Valor agregado por posição; moeda original; não agregar entre moedas.
+    data_tests:
+    - not_null
+  - name: overpayment_amount_local
+    description: Valor agregado por posição; moeda original; não agregar entre moedas.
+    data_tests:
+    - not_null
+  - name: expected_amount_usd_order
+    description: Valor agregado por posição; câmbio histórico do pedido.
+    data_tests:
+    - not_null
+  - name: discount_amount_usd_order
+    description: Valor agregado por posição; câmbio histórico do pedido.
+    data_tests:
+    - not_null
+  - name: payable_amount_usd_order
+    description: Valor agregado por posição; câmbio histórico do pedido.
+    data_tests:
+    - not_null
+  - name: net_received_amount_usd_order
+    description: Valor agregado por posição; câmbio histórico do pedido.
+    data_tests:
+    - not_null
+  - name: outstanding_amount_usd_as_of
+    description: Valor agregado por posição; câmbio do fechamento.
+    data_tests:
+    - not_null
+  - name: overdue_amount_usd_as_of
+    description: Valor agregado por posição; câmbio do fechamento.
+    data_tests:
+    - not_null
+  - name: overpayment_amount_usd_as_of
+    description: Valor agregado por posição; câmbio do fechamento.
+    data_tests:
+    - not_null
+  - name: balance_amount_local
+    description: Saldo líquido em moeda local (aberto menos excedente pago).
+    data_tests:
+    - not_null
+  - name: balance_amount_usd_as_of
+    description: Saldo líquido em USD usando o câmbio do fechamento.
+    data_tests:
+    - not_null

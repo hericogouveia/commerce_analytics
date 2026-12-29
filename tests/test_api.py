@@ -267,19 +267,27 @@ def test_quality_summary(client):
         "/api/qualidade/resumo"
     )
 
-    assert data["build_success"] is True
-
     assert data["tests"]["total"] > 0
+    assert data["tests"]["passed"] == data["tests"]["total"]
 
-    assert (
-        data["tests"]["passed"]
-        == data["tests"]["total"]
-    )
-
-    assert data["total_operations"] == (
-        data["models"]["total"]
-        + data["tests"]["total"]
-    )
+    if data.get("schema_version") == 2:
+        assert data["validation_success"] is True
+        assert data["build_success"] is None
+        assert data["models"]["present"] == data["models"]["total"]
+        assert data["total_resources"] == (
+            data["models"]["total"] + data["tests"]["total"]
+        )
+        evidence = data["evidence"]
+        assert evidence["legacy_passed"] + evidence["fresh_passed"] == data["tests"]["total"]
+        assert sum(r["approved_tests"] for r in evidence["runs"]) == data["tests"]["total"]
+        assert data["batches"]["reconciled"] == data["batches"]["total"]
+        assert all(r["status"] == "present" for r in data["model_details"])
+        assert all(r["execution_seconds"] is None for r in data["model_details"])
+    else:
+        assert data["build_success"] is True
+        assert data["total_operations"] == (
+            data["models"]["total"] + data["tests"]["total"]
+        )
 
 
 def test_batch_reconciliation(client):

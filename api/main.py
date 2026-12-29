@@ -12,7 +12,7 @@ from fastapi.staticfiles import StaticFiles
 app = FastAPI(
     title="Commerce Analytics API",
     description="API de indicadores comerciais e financeiros",
-    version="0.4.0"
+    version="0.5.0"
 )
 
 

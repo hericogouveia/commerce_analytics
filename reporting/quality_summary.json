@@ -1,209 +1,567 @@
 {
-  "generated_at": "2026-12-27T13:13:04.404953Z",
+  "schema_version": 2,
+  "validation_scope": "consolidated_tests_and_model_catalog",
+  "generated_at": "2026-12-29T13:56:26.371759+00:00",
   "dbt_version": "1.12.8",
-  "execution_seconds": 61.74,
-  "build_success": true,
-  "total_operations": 445,
+  "validation_success": true,
+  "build_success": null,
+  "execution_seconds": null,
+  "total_resources": 515,
   "models": {
-    "total": 26,
+    "total": 28,
+    "present": 28,
+    "checked_at": "2026-12-29T13:55:06.173128+00:00",
     "status": {
-      "success": 26
+      "present": 28
     },
     "materializations": {
-      "view": 13,
-      "table": 13
+      "table": 16,
+      "view": 11,
+      "incremental": 1
     }
   },
   "tests": {
-    "total": 419,
-    "passed": 419,
+    "total": 487,
+    "passed": 487,
     "status": {
-      "pass": 419
+      "pass": 487
     },
     "pass_rate": 100.0,
     "by_type": {
       "accepted_values": {
-        "pass": 7
+        "pass": 11
       },
       "aggregate_reconciliation": {
         "pass": 3
       },
       "not_null": {
-        "pass": 296
+        "pass": 347
       },
       "relationships": {
-        "pass": 56
+        "pass": 58
       },
       "relationships_combination": {
         "pass": 2
       },
       "singular": {
-        "pass": 13
+        "pass": 22
       },
       "unique": {
         "pass": 27
       },
       "unique_combination": {
-        "pass": 15
+        "pass": 17
       }
     }
   },
+  "evidence": {
+    "legacy_passed": 276,
+    "fresh_passed": 211,
+    "executions": 8,
+    "first_at": "2026-12-28T13:59:42.249594Z",
+    "last_at": "2026-12-28T16:59:41.120895Z",
+    "runs": [
+      {
+        "invocation_id": "46f45743-5877-455e-8951-9cd63e2d08ce",
+        "generated_at": "2026-12-28T13:59:42.249594Z",
+        "kind": "legacy_id_match",
+        "approved_tests": 275
+      },
+      {
+        "invocation_id": "da601989-5d59-4482-9d4a-104696ca4931",
+        "generated_at": "2026-12-28T14:02:56.426196Z",
+        "kind": "legacy_id_match",
+        "approved_tests": 1
+      },
+      {
+        "invocation_id": "227323cd-9085-4df4-b2d7-5588a37cb7d3",
+        "generated_at": "2026-12-28T16:28:10.216328Z",
+        "kind": "paired_current_manifest",
+        "approved_tests": 40
+      },
+      {
+        "invocation_id": "784cd51f-065b-4630-b4e7-f220fc2f45a9",
+        "generated_at": "2026-12-28T16:29:22.191814Z",
+        "kind": "paired_current_manifest",
+        "approved_tests": 40
+      },
+      {
+        "invocation_id": "6c40d803-e296-4b5e-869e-6930ef7adf95",
+        "generated_at": "2026-12-28T16:31:06.743773Z",
+        "kind": "paired_current_manifest",
+        "approved_tests": 40
+      },
+      {
+        "invocation_id": "bd422188-f5a8-46ad-8dba-940c8ddbfaeb",
+        "generated_at": "2026-12-28T16:31:49.278193Z",
+        "kind": "paired_current_manifest",
+        "approved_tests": 40
+      },
+      {
+        "invocation_id": "d5e9f9e6-51fc-445c-a766-b659fd788a96",
+        "generated_at": "2026-12-28T16:53:02.444653Z",
+        "kind": "paired_current_manifest",
+        "approved_tests": 40
+      },
+      {
+        "invocation_id": "1db5665c-d6c6-4c3a-9f3a-537eceed75fa",
+        "generated_at": "2026-12-28T16:59:41.120895Z",
+        "kind": "paired_current_manifest",
+        "approved_tests": 11
+      }
+    ],
+    "legacy_manifest_paired": false,
+    "legacy_limitation": "Evidencias anteriores reconciliadas por unique_id e status, sem manifesto historico pareado; presume-se que definicoes, dependencias e dados nao mudaram.",
+    "scope_note": "Modelos conferidos no catalogo; nenhum build completo foi executado nesta campanha."
+  },
+  "batches": {
+    "checked_at": "2026-12-29T13:56:26.236238+00:00",
+    "total": 13,
+    "reconciled": 13,
+    "totals": {
+      "orders": 9887613,
+      "installments": 30382029,
+      "payments": 32029025
+    },
+    "details": [
+      {
+        "batch_number": 1,
+        "as_of_date": "2025-12-31",
+        "expected_orders": 10000,
+        "actual_orders": 10000,
+        "expected_installments": 30974,
+        "actual_installments": 30974,
+        "expected_payments": 33829,
+        "actual_payments": 33829,
+        "reconciled": true,
+        "loaded_at": "2026-12-28T00:45:52.248705+00:00"
+      },
+      {
+        "batch_number": 2,
+        "as_of_date": "2025-12-31",
+        "expected_orders": 90000,
+        "actual_orders": 90000,
+        "expected_installments": 281841,
+        "actual_installments": 281841,
+        "expected_payments": 308164,
+        "actual_payments": 308164,
+        "reconciled": true,
+        "loaded_at": "2026-12-28T00:47:26.587927+00:00"
+      },
+      {
+        "batch_number": 3,
+        "as_of_date": "2025-12-31",
+        "expected_orders": 500000,
+        "actual_orders": 500000,
+        "expected_installments": 1598039,
+        "actual_installments": 1598039,
+        "expected_payments": 1746839,
+        "actual_payments": 1746839,
+        "reconciled": true,
+        "loaded_at": "2026-12-28T00:47:44.419340+00:00"
+      },
+      {
+        "batch_number": 4,
+        "as_of_date": "2025-12-31",
+        "expected_orders": 1000000,
+        "actual_orders": 1000000,
+        "expected_installments": 3233925,
+        "actual_installments": 3233925,
+        "expected_payments": 3535708,
+        "actual_payments": 3535708,
+        "reconciled": true,
+        "loaded_at": "2026-12-28T00:50:20.034103+00:00"
+      },
+      {
+        "batch_number": 5,
+        "as_of_date": "2025-12-31",
+        "expected_orders": 1000000,
+        "actual_orders": 1000000,
+        "expected_installments": 3190993,
+        "actual_installments": 3190993,
+        "expected_payments": 3489103,
+        "actual_payments": 3489103,
+        "reconciled": true,
+        "loaded_at": "2026-12-28T00:52:52.172706+00:00"
+      },
+      {
+        "batch_number": 6,
+        "as_of_date": "2025-12-31",
+        "expected_orders": 1000000,
+        "actual_orders": 1000000,
+        "expected_installments": 3128036,
+        "actual_installments": 3128036,
+        "expected_payments": 3421728,
+        "actual_payments": 3421728,
+        "reconciled": true,
+        "loaded_at": "2026-12-28T00:55:12.050434+00:00"
+      },
+      {
+        "batch_number": 7,
+        "as_of_date": "2025-12-31",
+        "expected_orders": 1000000,
+        "actual_orders": 1000000,
+        "expected_installments": 3173682,
+        "actual_installments": 3173682,
+        "expected_payments": 3470361,
+        "actual_payments": 3470361,
+        "reconciled": true,
+        "loaded_at": "2026-12-28T00:57:23.525040+00:00"
+      },
+      {
+        "batch_number": 8,
+        "as_of_date": "2025-12-31",
+        "expected_orders": 1000000,
+        "actual_orders": 1000000,
+        "expected_installments": 3180407,
+        "actual_installments": 3180407,
+        "expected_payments": 3479679,
+        "actual_payments": 3479679,
+        "reconciled": true,
+        "loaded_at": "2026-12-28T00:59:35.169189+00:00"
+      },
+      {
+        "batch_number": 9,
+        "as_of_date": "2025-12-31",
+        "expected_orders": 1000000,
+        "actual_orders": 1000000,
+        "expected_installments": 2977388,
+        "actual_installments": 2977388,
+        "expected_payments": 3260909,
+        "actual_payments": 3260909,
+        "reconciled": true,
+        "loaded_at": "2026-12-28T01:01:47.917507+00:00"
+      },
+      {
+        "batch_number": 10,
+        "as_of_date": "2025-12-31",
+        "expected_orders": 1000000,
+        "actual_orders": 1000000,
+        "expected_installments": 2961784,
+        "actual_installments": 2961784,
+        "expected_payments": 3244489,
+        "actual_payments": 3244489,
+        "reconciled": true,
+        "loaded_at": "2026-12-28T01:03:56.620907+00:00"
+      },
+      {
+        "batch_number": 11,
+        "as_of_date": "2025-12-31",
+        "expected_orders": 1000000,
+        "actual_orders": 1000000,
+        "expected_installments": 2926654,
+        "actual_installments": 2926654,
+        "expected_payments": 3185567,
+        "actual_payments": 3185567,
+        "reconciled": true,
+        "loaded_at": "2026-12-28T01:06:09.269744+00:00"
+      },
+      {
+        "batch_number": 12,
+        "as_of_date": "2025-12-31",
+        "expected_orders": 1000000,
+        "actual_orders": 1000000,
+        "expected_installments": 2879565,
+        "actual_installments": 2879565,
+        "expected_payments": 2547614,
+        "actual_payments": 2547614,
+        "reconciled": true,
+        "loaded_at": "2026-12-28T01:08:27.184695+00:00"
+      },
+      {
+        "batch_number": 13,
+        "as_of_date": "2025-12-31",
+        "expected_orders": 287613,
+        "actual_orders": 287613,
+        "expected_installments": 818741,
+        "actual_installments": 818741,
+        "expected_payments": 305035,
+        "actual_payments": 305035,
+        "reconciled": true,
+        "loaded_at": "2026-12-28T01:10:42.039111+00:00"
+      }
+    ]
+  },
   "model_details": [
     {
+      "unique_id": "model.commerce_transform.dim_currency",
       "name": "dim_currency",
+      "schema": "dev_gold",
+      "relation": "dim_currency",
       "materialization": "table",
-      "status": "success",
-      "execution_seconds": 0.457
+      "relation_kind": "r",
+      "status": "present",
+      "execution_seconds": null
     },
     {
+      "unique_id": "model.commerce_transform.dim_customer",
       "name": "dim_customer",
+      "schema": "dev_gold",
+      "relation": "dim_customer",
       "materialization": "table",
-      "status": "success",
-      "execution_seconds": 24.683
+      "relation_kind": "r",
+      "status": "present",
+      "execution_seconds": null
     },
     {
+      "unique_id": "model.commerce_transform.dim_date",
       "name": "dim_date",
+      "schema": "dev_gold",
+      "relation": "dim_date",
       "materialization": "table",
-      "status": "success",
-      "execution_seconds": 0.293
+      "relation_kind": "r",
+      "status": "present",
+      "execution_seconds": null
     },
     {
+      "unique_id": "model.commerce_transform.dim_product",
       "name": "dim_product",
+      "schema": "dev_gold",
+      "relation": "dim_product",
       "materialization": "table",
-      "status": "success",
-      "execution_seconds": 0.265
+      "relation_kind": "r",
+      "status": "present",
+      "execution_seconds": null
     },
     {
+      "unique_id": "model.commerce_transform.dim_store",
       "name": "dim_store",
+      "schema": "dev_gold",
+      "relation": "dim_store",
       "materialization": "table",
-      "status": "success",
-      "execution_seconds": 0.252
+      "relation_kind": "r",
+      "status": "present",
+      "execution_seconds": null
     },
     {
+      "unique_id": "model.commerce_transform.fct_order_items",
       "name": "fct_order_items",
+      "schema": "dev_gold",
+      "relation": "fct_order_items",
       "materialization": "table",
-      "status": "success",
-      "execution_seconds": 6.573
+      "relation_kind": "r",
+      "status": "present",
+      "execution_seconds": null
     },
     {
+      "unique_id": "model.commerce_transform.fct_orders",
       "name": "fct_orders",
+      "schema": "dev_gold",
+      "relation": "fct_orders",
       "materialization": "table",
-      "status": "success",
-      "execution_seconds": 4.263
+      "relation_kind": "r",
+      "status": "present",
+      "execution_seconds": null
     },
     {
+      "unique_id": "model.commerce_transform.fct_payment_installments",
       "name": "fct_payment_installments",
+      "schema": "dev_gold",
+      "relation": "fct_payment_installments",
       "materialization": "table",
-      "status": "success",
-      "execution_seconds": 12.139
+      "relation_kind": "r",
+      "status": "present",
+      "execution_seconds": null
     },
     {
+      "unique_id": "model.commerce_transform.fct_payments",
       "name": "fct_payments",
+      "schema": "dev_gold",
+      "relation": "fct_payments",
       "materialization": "table",
-      "status": "success",
-      "execution_seconds": 6.96
+      "relation_kind": "r",
+      "status": "present",
+      "execution_seconds": null
     },
     {
+      "unique_id": "model.commerce_transform.int_order_items__enriched",
       "name": "int_order_items__enriched",
+      "schema": "dev_silver",
+      "relation": "int_order_items__enriched",
       "materialization": "view",
-      "status": "success",
-      "execution_seconds": 0.175
+      "relation_kind": "v",
+      "status": "present",
+      "execution_seconds": null
     },
     {
+      "unique_id": "model.commerce_transform.int_payment_installments__reconciled",
       "name": "int_payment_installments__reconciled",
-      "materialization": "view",
-      "status": "success",
-      "execution_seconds": 0.169
+      "schema": "dev_silver",
+      "relation": "int_payment_installments__reconciled",
+      "materialization": "table",
+      "relation_kind": "r",
+      "status": "present",
+      "execution_seconds": null
     },
     {
+      "unique_id": "model.commerce_transform.int_payments__by_installment",
       "name": "int_payments__by_installment",
-      "materialization": "view",
-      "status": "success",
-      "execution_seconds": 0.129
+      "schema": "dev_silver",
+      "relation": "int_payments__by_installment",
+      "materialization": "table",
+      "relation_kind": "r",
+      "status": "present",
+      "execution_seconds": null
     },
     {
+      "unique_id": "model.commerce_transform.int_receivables_monthly_by_batch",
+      "name": "int_receivables_monthly_by_batch",
+      "schema": "dev_silver",
+      "relation": "int_receivables_monthly_by_batch",
+      "materialization": "incremental",
+      "relation_kind": "r",
+      "status": "present",
+      "execution_seconds": null
+    },
+    {
+      "unique_id": "model.commerce_transform.mart_cash_flow_daily",
       "name": "mart_cash_flow_daily",
+      "schema": "dev_gold",
+      "relation": "mart_cash_flow_daily",
       "materialization": "table",
-      "status": "success",
-      "execution_seconds": 1.368
+      "relation_kind": "r",
+      "status": "present",
+      "execution_seconds": null
     },
     {
+      "unique_id": "model.commerce_transform.mart_receivables_monthly_snapshot",
+      "name": "mart_receivables_monthly_snapshot",
+      "schema": "dev_gold",
+      "relation": "mart_receivables_monthly_snapshot",
+      "materialization": "table",
+      "relation_kind": "r",
+      "status": "present",
+      "execution_seconds": null
+    },
+    {
+      "unique_id": "model.commerce_transform.mart_receivables_summary",
       "name": "mart_receivables_summary",
+      "schema": "dev_gold",
+      "relation": "mart_receivables_summary",
       "materialization": "table",
-      "status": "success",
-      "execution_seconds": 0.686
+      "relation_kind": "r",
+      "status": "present",
+      "execution_seconds": null
     },
     {
+      "unique_id": "model.commerce_transform.mart_sales_product_summary",
       "name": "mart_sales_product_summary",
+      "schema": "dev_gold",
+      "relation": "mart_sales_product_summary",
       "materialization": "table",
-      "status": "success",
-      "execution_seconds": 3.504
+      "relation_kind": "r",
+      "status": "present",
+      "execution_seconds": null
     },
     {
+      "unique_id": "model.commerce_transform.mart_sales_summary",
       "name": "mart_sales_summary",
+      "schema": "dev_gold",
+      "relation": "mart_sales_summary",
       "materialization": "table",
-      "status": "success",
-      "execution_seconds": 0.329
+      "relation_kind": "r",
+      "status": "present",
+      "execution_seconds": null
     },
     {
+      "unique_id": "model.commerce_transform.stg_commerce__payment_ingestion_batches",
       "name": "stg_commerce__payment_ingestion_batches",
+      "schema": "dev_silver",
+      "relation": "stg_commerce__payment_ingestion_batches",
       "materialization": "view",
-      "status": "success",
-      "execution_seconds": 0.228
+      "relation_kind": "v",
+      "status": "present",
+      "execution_seconds": null
     },
     {
+      "unique_id": "model.commerce_transform.stg_commerce__payment_installments",
       "name": "stg_commerce__payment_installments",
+      "schema": "dev_silver",
+      "relation": "stg_commerce__payment_installments",
       "materialization": "view",
-      "status": "success",
-      "execution_seconds": 0.095
+      "relation_kind": "v",
+      "status": "present",
+      "execution_seconds": null
     },
     {
+      "unique_id": "model.commerce_transform.stg_commerce__payments",
       "name": "stg_commerce__payments",
+      "schema": "dev_silver",
+      "relation": "stg_commerce__payments",
       "materialization": "view",
-      "status": "success",
-      "execution_seconds": 0.086
+      "relation_kind": "v",
+      "status": "present",
+      "execution_seconds": null
     },
     {
+      "unique_id": "model.commerce_transform.stg_contoso__currencyexchange",
       "name": "stg_contoso__currencyexchange",
+      "schema": "dev_silver",
+      "relation": "stg_contoso__currencyexchange",
       "materialization": "view",
-      "status": "success",
-      "execution_seconds": 0.26
+      "relation_kind": "v",
+      "status": "present",
+      "execution_seconds": null
     },
     {
+      "unique_id": "model.commerce_transform.stg_contoso__customer",
       "name": "stg_contoso__customer",
+      "schema": "dev_silver",
+      "relation": "stg_contoso__customer",
       "materialization": "view",
-      "status": "success",
-      "execution_seconds": 0.118
+      "relation_kind": "v",
+      "status": "present",
+      "execution_seconds": null
     },
     {
+      "unique_id": "model.commerce_transform.stg_contoso__date",
       "name": "stg_contoso__date",
+      "schema": "dev_silver",
+      "relation": "stg_contoso__date",
       "materialization": "view",
-      "status": "success",
-      "execution_seconds": 0.094
+      "relation_kind": "v",
+      "status": "present",
+      "execution_seconds": null
     },
     {
+      "unique_id": "model.commerce_transform.stg_contoso__orderrows",
       "name": "stg_contoso__orderrows",
+      "schema": "dev_silver",
+      "relation": "stg_contoso__orderrows",
       "materialization": "view",
-      "status": "success",
-      "execution_seconds": 0.136
+      "relation_kind": "v",
+      "status": "present",
+      "execution_seconds": null
     },
     {
+      "unique_id": "model.commerce_transform.stg_contoso__orders",
       "name": "stg_contoso__orders",
+      "schema": "dev_silver",
+      "relation": "stg_contoso__orders",
       "materialization": "view",
-      "status": "success",
-      "execution_seconds": 0.102
+      "relation_kind": "v",
+      "status": "present",
+      "execution_seconds": null
     },
     {
+      "unique_id": "model.commerce_transform.stg_contoso__product",
       "name": "stg_contoso__product",
+      "schema": "dev_silver",
+      "relation": "stg_contoso__product",
       "materialization": "view",
-      "status": "success",
-      "execution_seconds": 0.106
+      "relation_kind": "v",
+      "status": "present",
+      "execution_seconds": null
     },
     {
+      "unique_id": "model.commerce_transform.stg_contoso__store",
       "name": "stg_contoso__store",
+      "schema": "dev_silver",
+      "relation": "stg_contoso__store",
       "materialization": "view",
-      "status": "success",
-      "execution_seconds": 0.096
+      "relation_kind": "v",
+      "status": "present",
+      "execution_seconds": null
     }
   ]
 }

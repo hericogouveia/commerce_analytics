@@ -43,6 +43,12 @@ models:
       +schema: silver
       +materialized: view
 
+      int_payments__by_installment:
+        +materialized: table
+
+      int_payment_installments__reconciled:
+        +materialized: table
+
     marts:
       +schema: gold
       +materialized: table

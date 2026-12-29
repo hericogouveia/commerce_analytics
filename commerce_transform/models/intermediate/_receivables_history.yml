@@ -1,0 +1,103 @@
+version: 2
+models:
+- name: int_receivables_monthly_by_batch
+  description: Posicao historica mensal por lote financeiro, loja, moeda, situacao
+    e aging. Reconstruida a partir de eventos conhecidos ate cada fechamento; lote
+    imutavel com corte fixo. Os saldos locais nao sao somaveis entre moedas.
+  data_tests:
+  - unique_combination:
+      arguments:
+        column_names:
+        - payment_batch_id
+        - snapshot_date
+        - store_key
+        - currency_code
+        - settlement_status
+        - aging_bucket
+  columns:
+  - name: payment_batch_id
+    data_tests:
+    - not_null
+  - name: source_batch_number
+    data_tests:
+    - not_null
+  - name: cutoff_date
+    data_tests:
+    - not_null
+  - name: snapshot_date
+    data_tests:
+    - not_null
+  - name: store_key
+    data_tests:
+    - not_null
+  - name: currency_code
+    data_tests:
+    - not_null
+  - name: settlement_status
+    data_tests:
+    - not_null
+    - accepted_values:
+        arguments:
+          values:
+          - paid
+          - partially_paid
+          - unpaid
+          - overpaid
+  - name: aging_bucket
+    data_tests:
+    - not_null
+    - accepted_values:
+        arguments:
+          values:
+          - settled
+          - not_due
+          - due_today
+          - 01-30
+          - 31-60
+          - 61-90
+          - 91+
+  - name: aging_bucket_order
+    data_tests:
+    - not_null
+  - name: installment_count
+    data_tests:
+    - not_null
+  - name: outstanding_installment_count
+    data_tests:
+    - not_null
+  - name: overdue_installment_count
+    data_tests:
+    - not_null
+  - name: expected_amount_local
+    data_tests:
+    - not_null
+  - name: discount_amount_local
+    data_tests:
+    - not_null
+  - name: payable_amount_local
+    data_tests:
+    - not_null
+  - name: net_received_amount_local
+    data_tests:
+    - not_null
+  - name: outstanding_amount_local
+    data_tests:
+    - not_null
+  - name: overdue_amount_local
+    data_tests:
+    - not_null
+  - name: overpayment_amount_local
+    data_tests:
+    - not_null
+  - name: expected_amount_usd_order
+    data_tests:
+    - not_null
+  - name: discount_amount_usd_order
+    data_tests:
+    - not_null
+  - name: payable_amount_usd_order
+    data_tests:
+    - not_null
+  - name: net_received_amount_usd_order
+    data_tests:
+    - not_null

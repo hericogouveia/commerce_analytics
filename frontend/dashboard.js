@@ -12,7 +12,7 @@ const state = {
   view: 'executivo', country: '', store: '', currency: '',
   salesFrom: '', salesTo: '', productFrom: '', productTo: '',
   cashFrom: '', cashTo: '', cashPeriod: 'month', method: '', cashAsOf: '',
-  asOf: '', stores: [], currencies: [], cashMethods: [], referenceDates: [], cashReferences: [],
+  asOf: '', receivablesFrom: '', stores: [], currencies: [], cashMethods: [], referenceDates: [], cashReferences: [],
   salesDates: {}, cashDates: {}, ready: false
 };
 const colors = {navy:'#0B3C6F',blue:'#005C99',teal:'#147D81',good:'#17735C',bad:'#B0563B',amber:'#BB8422',gray:'#7B91A5'};
@@ -99,12 +99,17 @@ function renderControls() {
     +selectField('Referência do lote','cashAsOf',[['','Todas'],...state.cashReferences.map(v=>[v,dateLabel(v)])],state.cashAsOf)
     +selectField('Periodicidade','cashPeriod',[['month','Mensal'],['day','Diária']],state.cashPeriod);
   } else if(state.view==='recebiveis') {
-    box.innerHTML = selectField('Posição de recebíveis em','asOf',[['','Mais recente'],...state.referenceDates.map(v=>[v,dateLabel(v)])],state.asOf);
+    const lastDate=state.asOf||state.referenceDates[0]||'';
+    const historyDates=state.referenceDates.filter(v=>!lastDate||v<=lastDate);
+    if(state.receivablesFrom&&!historyDates.includes(state.receivablesFrom)) state.receivablesFrom='';
+    box.innerHTML = selectField('Posição de recebíveis em','asOf',[['','Mais recente'],...state.referenceDates.map(v=>[v,dateLabel(v)])],state.asOf)
+      +selectField('Histórico a partir de','receivablesFrom',[['','Início da série'],...historyDates.slice().reverse().map(v=>[v,monthLabel(v)])],state.receivablesFrom);
   } else {
     box.innerHTML = '';
   }
   box.querySelectorAll('input,select').forEach(el=>el.addEventListener('change',()=>{
     state[el.id]=el.value;
+    if(el.id==='asOf'&&state.view==='recebiveis') renderControls();
     loadView();
   }));
 }
@@ -137,11 +142,14 @@ function table(rows,columns){
 const tCol=(label,key,format=(v)=>v,opts={})=>({label,key,format,...opts});
 const statusPill=(ok)=>'<span class="status-pill'+(ok?'':' fail')+'">'+(ok?'Validado':'Verificar')+'</span>';
 
-function chart(rows, label, series, type='bar') {
+function chart(rows, label, series, type='bar', options={}) {
   if(!rows.length) return empty();
   const W=620,H=245,L=65,R=15,T=12,B=38,PW=W-L-R,PH=H-T-B;
-  const values=rows.flatMap(r=>series.map(s=>Number(r[s.key])||0));
-  const max=Math.max(0,...values), min=Math.min(0,...values);
+  const axisFormat=options.axisFormat||((v)=>compact(v,'').trim());
+  const valueFormat=options.valueFormat||money;
+  const values=rows.flatMap(r=>series.map(s=>n(r[s.key]))).filter(v=>v!==null);
+  if(!values.length) return empty('Indicador indisponível neste período.');
+  const max=Math.max(0,options.yMax||0,...values), min=Math.min(0,...values);
   const rawSpan=max-min||1;
   const base=Math.pow(10,Math.floor(Math.log10(rawSpan/4)));
   const step=[1,2,2.5,5,10].map(x=>x*base).find(x=>x>=rawSpan/4)||base*10;
@@ -152,7 +160,7 @@ function chart(rows, label, series, type='bar') {
   let draw='<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(series.map(s=>s.label).join(', '))+'">';
   for(let v=lo,k=0;v<=hi+step/100&&k<12;v+=step,k++){
     const yy=y(v);
-    draw+='<line class="grid" x1="'+L+'" x2="'+(W-R)+'" y1="'+yy+'" y2="'+yy+'"/><text class="axis-label" text-anchor="end" x="'+(L-7)+'" y="'+(yy+3)+'">'+esc(compact(v,'').trim())+'</text>';
+    draw+='<line class="grid" x1="'+L+'" x2="'+(W-R)+'" y1="'+yy+'" y2="'+yy+'"/><text class="axis-label" text-anchor="end" x="'+(L-7)+'" y="'+(yy+3)+'">'+esc(axisFormat(v))+'</text>';
   }
   const labelEvery=Math.max(1,Math.ceil(rows.length/7));
   for(let i=0;i<rows.length;i++) if(i%labelEvery===0||i===rows.length-1){
@@ -162,17 +170,31 @@ function chart(rows, label, series, type='bar') {
   for(let j=0;j<series.length;j++){
     const s=series[j];
     if(type==='line'){
-      const points=rows.map((r,i)=>x(i)+','+y(Number(r[s.key])||0)).join(' ');
-      draw+='<polyline points="'+points+'" fill="none" stroke="'+s.color+'" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>';
+      // Missing ratios must not be represented as zero or connected across gaps.
+      let segments=[[]];
       rows.forEach((r,i)=>{
-        const val=Number(r[s.key])||0;
-        draw+='<circle cx="'+x(i)+'" cy="'+y(val)+'" r="'+(rows.length>35?2:3.5)+'" fill="'+s.color+'"><title>'+esc(label(r)+' · '+s.label+': '+money(val))+'</title></circle>';
+        const val=n(r[s.key]);
+        if(val===null){
+          if(segments[segments.length-1].length) segments.push([]);
+        }else{
+          segments[segments.length-1].push(x(i)+','+y(val));
+        }
+      });
+      segments.filter(points=>points.length>1).forEach(points=>{
+        draw+='<polyline points="'+points.join(' ')+'" fill="none" stroke="'+s.color+'" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>';
+      });
+      rows.forEach((r,i)=>{
+        const val=n(r[s.key]);
+        if(val===null)return;
+        draw+='<circle cx="'+x(i)+'" cy="'+y(val)+'" r="'+(rows.length>35?2:3.5)+'" fill="'+s.color+'"><title>'+esc(label(r)+' · '+s.label+': '+valueFormat(val))+'</title></circle>';
       });
     }else{
       const group=Math.min(PW/rows.length*.7,64), width=Math.max(1,group/series.length-2);
       rows.forEach((r,i)=>{
-        const val=Number(r[s.key])||0, yy=Math.min(y(val),y(0)), hh=Math.abs(y(val)-y(0));
-        draw+='<rect x="'+(x(i)-group/2+j*group/series.length+1)+'" y="'+yy+'" width="'+width+'" height="'+hh+'" rx="2" fill="'+s.color+'"><title>'+esc(label(r)+' · '+s.label+': '+money(val))+'</title></rect>';
+        const val=n(r[s.key]);
+        if(val===null)return;
+        const yy=Math.min(y(val),y(0)), hh=Math.abs(y(val)-y(0));
+        draw+='<rect x="'+(x(i)-group/2+j*group/series.length+1)+'" y="'+yy+'" width="'+width+'" height="'+hh+'" rx="2" fill="'+s.color+'"><title>'+esc(label(r)+' · '+s.label+': '+valueFormat(val))+'</title></rect>';
       });
     }
   }
@@ -208,7 +230,7 @@ async function executive(signal){
       metricLine('Ticket médio',money(sales.average_ticket_usd))+
       metricLine('Taxa de recebimento',pct(recv.collection_rate_pct),'Base cambial do pedido')+
       metricLine('Percentual de estornos',pct(cash.refund_rate_pct))+
-      metricLine('Testes dbt aprovados',quality?int(quality.tests.passed)+' / '+int(quality.tests.total):'Indisponível','Última execução completa',quality?.build_success?'positive':''))
+      metricLine('Testes dbt aprovados',quality?int(quality.tests.passed)+' / '+int(quality.tests.total):'Indisponível',quality?.schema_version===2?'Validação consolidada':'Última execução completa',(quality?.validation_success??quality?.build_success)?'positive':''))
   );
   return {html:keyCards+charts+bottom, note:'<strong>Escopo:</strong> vendas '+esc(rangeLabel(state.salesDates.min_date,state.salesDates.max_date))+' · caixa '+esc(rangeLabel(state.cashDates.min_date,state.cashDates.max_date))+' · recebíveis em '+esc(dateLabel(recv.as_of_date))+'. Bases temporais distintas.'};
 }
@@ -255,7 +277,16 @@ async function financial(signal){
   ]);
   const charts=grid(
     panel('Movimentações ao longo do tempo','Recebimentos líquidos e brutos em USD.',chart(evolution,r=>state.cashPeriod==='day'?dateLabel(r.period).slice(0,5):monthLabel(r.period),[{key:'net_received_usd',label:'Recebimento líquido',color:colors.blue},{key:'received_usd',label:'Recebimento bruto',color:colors.teal}],'line')),
-    panel('Meios de pagamento','Recebimentos líquidos por método.',bars(methods,{label:r=>methodLabels[r.payment_method]||r.payment_method,value:r=>r.net_received_usd,format:compact,color:()=>colors.blue}))
+    panel(
+    'Meios de pagamento',
+    'Recebimentos líquidos por método.',
+    bars(methods, {
+        label: r => methodLabels[r.payment_method] || r.payment_method,
+        value: r => r.net_received_usd,
+        format: money,
+        color: () => colors.blue
+    })
+)
   );
   const rows=table(currencies,[
     tCol('Moeda','currency_code'), tCol('Movimentações','movements',int,{num:true}),
@@ -267,17 +298,41 @@ async function financial(signal){
 }
 async function receivables(signal){
   const params=receivableParams();
-  const [summary,aging,situations,countries]=await Promise.all([
+  const reference=state.asOf||state.referenceDates[0]||'';
+  const historyParams={...baseParams(),date_from:state.receivablesFrom,date_to:reference};
+  const [summary,aging,situations,countries,evolution]=await Promise.all([
     api('/api/recebiveis/indicadores',params,signal),
     api('/api/recebiveis/aging',params,signal),
     api('/api/recebiveis/situacoes',params,signal),
-    api('/api/recebiveis/paises',params,signal)
+    api('/api/recebiveis/paises',params,signal),
+    api('/api/recebiveis/evolucao',historyParams,signal)
   ]);
   const cards=kpis([
     kpi('Saldo a receber',compact(summary.outstanding_usd),int(summary.outstanding_installments)+' parcelas em aberto','accent'),
     kpi('Saldo inadimplente',compact(summary.overdue_usd),int(summary.overdue_installments)+' parcelas vencidas','bad'),
     kpi('Inadimplência monetária',pct(summary.overdue_rate_pct),'Valor vencido / saldo a receber','bad'),
     kpi('Taxa de recebimento',pct(summary.collection_rate_pct),'Recebido / previsto · base pedido','good')
+  ]);
+  const history=grid(
+    panel('Evolução da carteira','Saldos em USD avaliados no câmbio de cada fechamento.',chart(evolution,r=>monthLabel(r.period),[
+      {key:'outstanding_usd',label:'Saldo a receber',color:colors.navy},
+      {key:'overdue_usd',label:'Saldo vencido',color:colors.bad}
+    ],'line')),
+    panel('Evolução das taxas','Inadimplência: vencido / aberto. Recebimento: recebido / previsto no câmbio do pedido.',chart(evolution,r=>monthLabel(r.period),[
+      {key:'overdue_rate_pct',label:'Inadimplência monetária',color:colors.bad},
+      {key:'collection_rate_pct',label:'Recebimento acumulado',color:colors.good}
+    ],'line',{axisFormat:v=>Number(v).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%',valueFormat:pct,yMax:100}))
+  );
+  const historicAging=panel('Evolução do aging','Saldo vencido em USD por faixa de atraso; cada ponto é uma posição mensal.',chart(evolution,r=>monthLabel(r.period),[
+    {key:'overdue_01_30_usd',label:'1–30 dias',color:agingColors['01-30']},
+    {key:'overdue_31_60_usd',label:'31–60 dias',color:agingColors['31-60']},
+    {key:'overdue_61_90_usd',label:'61–90 dias',color:agingColors['61-90']},
+    {key:'overdue_91_plus_usd',label:'Mais de 90 dias',color:agingColors['91+']}
+  ],'line'),true);
+  const monthlyTable=table(evolution.slice(-12).reverse(),[
+    tCol('Fechamento','period',dateLabel),tCol('Parcelas','installments',int,{num:true}),
+    tCol('Saldo aberto','outstanding_usd',money,{num:true}),tCol('Saldo vencido','overdue_usd',money,{num:true}),
+    tCol('Inadimplência','overdue_rate_pct',pct,{num:true}),tCol('Recebimento','collection_rate_pct',pct,{num:true})
   ]);
   const overdue=aging.filter(r=>Number(r.overdue_installments)>0);
   const first=grid(
@@ -290,20 +345,29 @@ async function receivables(signal){
   const regionTable=table(countries,[
     {label:'Mercado / canal',value:countryLabel},tCol('Parcelas','installments',int,{num:true}),tCol('Vencidas','overdue_installments',int,{num:true}),tCol('Saldo aberto','outstanding_usd',money,{num:true}),tCol('Saldo vencido','overdue_usd',money,{num:true}),tCol('Inadimplência','overdue_rate_pct',pct,{num:true})
   ]);
-  return {html:cards+first+panel('Detalhamento do aging','Valores avaliados na data de referência.',agingTable,true)+panel('Inadimplência por mercado e canal','Percentual monetário de inadimplência por saldo aberto.',regionTable,true),
-    note:'<strong>Posição financeira:</strong> '+esc(dateLabel(summary.as_of_date))+' · Saldos convertidos pelo câmbio dessa data.'};
+  return {html:cards+history+historicAging+first+panel('Detalhamento do aging','Valores avaliados na data de referência.',agingTable,true)+panel('Inadimplência por mercado e canal','Percentual monetário de inadimplência por saldo aberto.',regionTable,true)+panel('Últimos 12 fechamentos do histórico selecionado','Posições individuais; não somar saldos entre meses.',monthlyTable,true),
+    note:'<strong>Posição financeira:</strong> '+esc(dateLabel(summary.as_of_date||reference))+' · Histórico: '+esc(rangeLabel(state.receivablesFrom||state.referenceDates[state.referenceDates.length-1],reference))+' · Dados financeiros simulados.'};
 }
 async function quality(signal){
   const [summary,batches]=await Promise.all([api('/api/qualidade/resumo',{},signal),api('/api/qualidade/lotes',{},signal)]);
   const tests=summary.tests||{}, models=summary.models||{};
-  const cards=kpis([
-    kpi('Testes aprovados',int(tests.passed)+' / '+int(tests.total),pct(tests.pass_rate)+' de aprovação',summary.build_success?'good':'bad'),
+  const consolidated=summary.schema_version===2;
+  const evidence=summary.evidence||{};
+  const valid=consolidated?summary.validation_success:summary.build_success;
+  const cards=kpis(consolidated?[
+    kpi('Testes aprovados',int(tests.passed)+' / '+int(tests.total),pct(tests.pass_rate)+' de aprovação',valid?'good':'bad'),
+    kpi('Modelos disponíveis',int(models.present)+' / '+int(models.total),int(models.materializations?.table||0)+' tabelas · '+int(models.materializations?.incremental||0)+' incrementais · '+int(models.materializations?.view||0)+' views','accent'),
+    kpi('Recursos conferidos',int(summary.total_resources),'Testes aprovados e modelos presentes',valid?'good':'bad'),
+    kpi('Execuções com evidências',int(evidence.executions),int(evidence.legacy_passed)+' reaproveitados · '+int(evidence.fresh_passed)+' novos')
+  ]:[
+    kpi('Testes aprovados',int(tests.passed)+' / '+int(tests.total),pct(tests.pass_rate)+' de aprovação',valid?'good':'bad'),
     kpi('Modelos dbt',int(models.total),int(models.materializations?.table||0)+' tabelas · '+int(models.materializations?.view||0)+' views','accent'),
-    kpi('Operações',int(summary.total_operations),summary.build_success?'Execução concluída com sucesso':'Verificar execução',summary.build_success?'good':'bad'),
+    kpi('Operações',int(summary.total_operations),valid?'Execução concluída com sucesso':'Verificar execução',valid?'good':'bad'),
     kpi('Tempo de build',n(summary.execution_seconds)===null?'—':Number(summary.execution_seconds).toLocaleString('pt-BR')+' s','dbt '+(summary.dbt_version||'—'))
   ]);
   const types=Object.entries(tests.by_type||{}).map(([type,status])=>({type,count:Object.values(status).reduce((a,b)=>a+Number(b),0),passed:status.pass||0})).sort((a,b)=>b.count-a.count);
-  const durations=[...(summary.model_details||[])].sort((a,b)=>Number(b.execution_seconds)-Number(a.execution_seconds));
+  const details=[...(summary.model_details||[])];
+  const durations=details.slice().sort((a,b)=>Number(b.execution_seconds)-Number(a.execution_seconds));
   const batchTable=table(batches,[
     tCol('Lote','batch_number',int),tCol('Referência','as_of_date',dateLabel),
     tCol('Pedidos esperados','expected_orders',int,{num:true}),tCol('Pedidos reais','actual_orders',int,{num:true}),
@@ -311,13 +375,28 @@ async function quality(signal){
     tCol('Movimentações esperadas','expected_payments',int,{num:true}),tCol('Movimentações reais','actual_payments',int,{num:true}),
     {label:'Reconciliação',html:r=>statusPill(r.reconciled===true)}
   ]);
-  const detail=table(durations,[tCol('Modelo','name'),tCol('Materialização','materialization'),{label:'Status',html:r=>statusPill(r.status==='success')},tCol('Tempo (s)','execution_seconds',v=>n(v)===null?'—':Number(v).toLocaleString('pt-BR',{maximumFractionDigits:3}),{num:true})]);
+  const detail=consolidated?table(details,[
+    tCol('Modelo','name'),tCol('Schema','schema'),tCol('Materialização','materialization'),
+    {label:'Relação no banco',html:r=>r.status==='present'?'<span class="status-pill ok">Disponível</span>':statusPill(false)}
+  ]):table(durations,[tCol('Modelo','name'),tCol('Materialização','materialization'),{label:'Status',html:r=>statusPill(r.status==='success')},tCol('Tempo (s)','execution_seconds',v=>n(v)===null?'—':Number(v).toLocaleString('pt-BR',{maximumFractionDigits:3}),{num:true})]);
+  const provenance=[
+    {label:'Aprovações anteriores',count:evidence.legacy_passed||0,color:colors.gray},
+    {label:'Novas aprovações',count:evidence.fresh_passed||0,color:colors.good}
+  ];
   const top=grid(
-    panel('Testes por tipo','Resultados da última execução completa.',bars(types,{label:r=>testLabels[r.type]||r.type,value:r=>r.count,format:int,color:r=>r.passed===r.count?colors.blue:colors.bad})),
+    panel('Testes por tipo',consolidated?'Último status de cada teste da campanha.':'Resultados da última execução completa.',bars(types,{label:r=>testLabels[r.type]||r.type,value:r=>r.count,format:int,color:r=>r.passed===r.count?colors.blue:colors.bad})),
+    consolidated?panel('Origem das evidências','Testes distintos, sem contar novamente as reexecuções.',bars(provenance,{label:r=>r.label,value:r=>r.count,format:int,color:r=>r.color})+
+      metricLine('Manifesto histórico pareado',evidence.legacy_passed?'Não preservado':'Não aplicável',evidence.legacy_passed?'Reuso por identificador e status; pressupõe definições e dados inalterados.':'')+
+      metricLine('Build completo','Não executado','Relações verificadas no catálogo do banco.')):
     panel('Modelos mais demorados','Tempo individual; a execução foi concorrente.',bars(durations.slice(0,7),{label:r=>r.name,value:r=>r.execution_seconds,format:v=>Number(v).toLocaleString('pt-BR',{maximumFractionDigits:2})+' s'}))
   );
-  return {html:cards+top+panel('Controle dos lotes financeiros','Comparação dos volumes de ingestão com as tabelas fato.',batchTable,true)+panel('Detalhamento dos modelos','Resultados registrados pelo dbt.',detail,true),
-    note:'<strong>Último build completo exportado:</strong> '+esc(timestampLabel(summary.generated_at))+' · A verificação de lotes consulta o banco atual.'};
+  const evidenceTable=consolidated?panel('Execuções utilizadas','Aprovações únicas atribuídas à última evidência de cada teste.',table(evidence.runs||[],[
+    tCol('Execução','generated_at',timestampLabel),
+    tCol('Origem','kind',v=>v==='legacy_id_match'?'Evidência anterior':'Manifesto pareado'),
+    tCol('Testes aprovados','approved_tests',int,{num:true})
+  ]),true):'';
+  return {html:cards+top+panel('Controle dos lotes financeiros',consolidated?'Reconciliação das fatos na data da exportação.':'Comparação dos volumes de ingestão com as tabelas fato.',batchTable,true)+panel('Detalhamento dos modelos',consolidated?'Disponibilidade e materialização verificadas no catálogo.':'Resultados registrados pelo dbt.',detail,true)+evidenceTable,
+    note:consolidated?'<strong>Validação consolidada exportada:</strong> '+esc(timestampLabel(summary.generated_at))+' · Lotes verificados em '+esc(timestampLabel(summary.batches?.checked_at))+' · Nenhum build integral nesta campanha.':'<strong>Último build completo exportado:</strong> '+esc(timestampLabel(summary.generated_at))+' · A verificação de lotes consulta o banco atual.'};
   }
 const loaders={executivo:executive,comercial:commercial,financeiro:financial,recebiveis:receivables,qualidade:quality};
 
